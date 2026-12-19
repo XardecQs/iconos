@@ -102,9 +102,45 @@
               value = mkThemePkg pkgs name;
             }) themeDirs
           );
+
+          mimePackage = pkgs.writeTextFile {
+            name = "definitivo-mime";
+            destination = "/share/mime/packages/definitivo.xml";
+            text = ''
+              <?xml version="1.0" encoding="UTF-8"?>
+              <mime-info xmlns="http://www.freedesktop.org/standards/shared-mime-info">
+                <mime-type type="text/x-justfile">
+                  <comment>Justfile</comment>
+                  <comment xml:lang="es">Archivo de just</comment>
+                  <glob pattern="justfile" case-sensitive="false"/>
+                  <glob pattern=".justfile" case-sensitive="false"/>
+                  <glob pattern="*.just"/>
+                  <sub-class-of type="text/plain"/>
+                </mime-type>
+                <mime-type type="text/x-nix">
+                  <comment>Nix source file</comment>
+                  <comment xml:lang="es">Archivo fuente de Nix</comment>
+                  <glob pattern="*.nix" weight="60"/>
+                  <sub-class-of type="text/plain"/>
+                </mime-type>
+                <mime-type type="text/x-lockfile">
+                  <comment>Lock file</comment>
+                  <comment xml:lang="es">Archivo de bloqueo</comment>
+                  <glob pattern="*.lock"/>
+                  <sub-class-of type="text/plain"/>
+                </mime-type>
+                <mime-type type="text/x-copying">
+                  <glob pattern="copying*" weight="60" case-sensitive="false"/>
+                  <glob pattern="license*" weight="60" case-sensitive="false"/>
+                  <glob pattern="licence*" weight="60" case-sensitive="false"/>
+                  <glob pattern="unlicense*" weight="60" case-sensitive="false"/>
+                </mime-type>
+              </mime-info>
+            '';
+          };
         in
         {
-          environment.systemPackages = builtins.attrValues themePkgs;
+          environment.systemPackages = (builtins.attrValues themePkgs) ++ [ mimePackage ];
           gtk.iconCache.enable = true;
         };
     };
